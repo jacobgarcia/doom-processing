@@ -115,12 +115,6 @@ void setup() {
   //noCursor();
   //************************************************ START load texture
   enemyMove[0] = loadImage("enemy/enemy-02.png");
-  enemyMove[1] = loadImage("enemy/enemy-03.png");
-  enemyMove[2] = loadImage("enemy/enemy-04.png");
-  enemyMove[3] = loadImage("enemy/enemy-05.png");
-  enemyMove[4] = loadImage("enemy/enemy-06.png");
-  enemyMove[5] = loadImage("enemy/enemy-07.png");
-  enemyMove[6] = loadImage("enemy/enemy-08.png");
 
   enemyDead[0] = loadImage("enemy/muerte-1.png");
   enemyDead[1] = loadImage("enemy/muerte-2.png");
