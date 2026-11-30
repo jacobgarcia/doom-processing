@@ -5,7 +5,7 @@ public AudioPlayer mainSong, handgunSound, shotgunSound, openDoor, doorClosed, f
 
 //Global Variables
 
-int Xpot; // potentiometers
+int Xpot; // potentiometers 1 and 2
 int Ypot;
 int Zbut; // button
 
@@ -135,7 +135,7 @@ public static PImage[] enemyDead = new PImage[7];
 
 void setup() {
   port = new Serial(this, Serial.list()[6], 9600); // open port 0 (the arduino) at 9600 Baud
-  //port.bufferUntil('x'); 
+  //port.bufferUntil('x');
 
   size(1024, 720, P3D);
   noStroke();
@@ -1014,7 +1014,7 @@ void enemy() {
 
 public void cameraUpdate(int pot1) {
   if (lookMode == 8) {
-    int diffX = int(map(float(deadZone(pot1, 500, 600, width/2)), 14, 1010, -width/2, width/2));
+    int diffX = int(map(float(pot1), 14, 1010, width/2, -width/2));
     //println(diffX);
     int diffY = mouseY - width/2; /* The width of the screen is more, this is used in order to have the same speed between axis */
 
@@ -1039,8 +1039,8 @@ public void cameraUpdate(int pot1) {
 
       /*println("rotateX:    " + rotateX);
        println("rotateZ:    " + rotateZ);*/
-      println("X: " +x);
-      println("Z: " +z);
+      //println("X: " +x);
+      //println("Z: " +z);
     }
 
 
@@ -1050,23 +1050,25 @@ public void cameraUpdate(int pot1) {
   /* Weapon */
 }
 
-public void locationUpdate() {
+public void locationUpdate(int pot2) {
 
   /*******************************************/
   /****************** Movement ***************/
   /*******************************************/
   if (moveMode == 2) {
-    if (moveUP) {
-      z += zComp/movementSpeed;
-      rotateZ+= zComp/movementSpeed;
-      x += xComp/movementSpeed;
-      rotateX+= xComp/movementSpeed;
+    if (moveUP) { // less than 500
+      pot2 = (-pot2 + 500)/500;
+      z += zComp/movementSpeed*pot2;
+      rotateZ+= zComp/movementSpeed*pot2;
+      x += xComp/movementSpeed*pot2;
+      rotateX+= xComp/movementSpeed*pot2;
     }
-    if (moveDOWN) {
-      z -= zComp/movementSpeed;
-      rotateZ-= zComp/movementSpeed;
-      x -= xComp/movementSpeed;
-      rotateX-= xComp/movementSpeed;
+    if (moveDOWN) { // more than 600
+    pot2 = (pot2-600)/(1023-600);
+      z -= zComp/movementSpeed*pot2;
+      rotateZ-= zComp/movementSpeed*pot2;
+      x -= xComp/movementSpeed*pot2;
+      rotateX-= xComp/movementSpeed*pot2;
     }
     if (moveRIGHT) {
       z += xComp/movementSpeed;
@@ -1255,19 +1257,16 @@ void draw() {
   background(117, 98, 74);
 
   hint(ENABLE_DEPTH_TEST);
-  
-  
+
+
   while (port.available() > 0) {
     inString = port.readStringUntil(10);
-    if(inString==null) break;
+    if (inString==null) break;
     inputhandling(inString);
   }
-  
-  println(Xpot, Ypot, Zbut);
-  println("---------");
 
-  cameraUpdate(530); // this should be the number of pot1
-  locationUpdate();
+  cameraUpdate(Xpot); // this should be the number of pot1
+  locationUpdate(Ypot);
   jumpManager(10);
 
   HUD();
@@ -1297,7 +1296,7 @@ void draw() {
 
 int deadZone(int v, int low, int high, int middle) {
   int out = v;
-  if(!(v<low) && !(v>high)) {
+  if (!(v<low) && !(v>high)) {
     out = middle;
   }
   return out;
@@ -1305,17 +1304,63 @@ int deadZone(int v, int low, int high, int middle) {
 
 
 void inputhandling(String in) {
-  in.split();
-  in.trim();
-  int indexX = in.indexOf('x');
-  int indexY = in.indexOf('y');
-  int indexZ = in.indexOf('z');
-  
-  if (indexX != -1) {
-    Xpot = int(in.substring(1));
-  } else if (indexZ != -1) {
-    Ypot = int(in.substring(1));
-  } else if (indexY != -1) {
-    Zbut = int(in.substring(1));
+  String[] lines = split(in, "\n");
+  for (int i = 0; i<lines.length; i++) {
+    String cur = lines[i];
+    if (cur.equals("")) break; // early break if empty
+    cur.trim();
+    int indexX = cur.indexOf('x');
+    int indexY = cur.indexOf('y');
+    int indexZ = cur.indexOf('z');
+
+    if (indexX != -1) {
+      Xpot = int(cur.substring(1, cur.length()-1));
+      Xpot = deadZone(Xpot, 500, 600, width/2);
+    } else if (indexY != -1) {
+      Ypot = int(cur.substring(1, cur.length()-1));
+      Ypot = deadZone(Ypot, 500, 600, 512);
+      moveUP = false; moveDOWN = false;
+      if (Ypot<500) moveUP = true;
+      if (Ypot>600) moveDOWN = true;
+    } else if (indexZ != -1) {
+      Zbut = int(cur.substring(1, cur.length()-1));
+      if (Zbut == 0) {
+        if (!isShooting) {
+          if (thisWeapon == 0) {
+            handgunSound.loop();
+            handgunSound.play();
+            isShooting = true;
+          }
+          if (thisWeapon == 1) {
+            shotgunSound.loop();
+            shotgunSound.play();
+            isShooting = true;
+          }
+
+          //  DISPARO COLISION
+          boolean collisionDetected = isCollidingBulletEnemy(rotateX, rotateZ, centerBox, positionX, -positionZ, 100, 300); //////////////////////////////////////////////////
+          if (collisionDetected == true) {
+            if (shot == true) {
+              println("IMPACTA");
+              changeTexture = true;
+            }
+          } else {
+            shot=false;
+            changeTexture=false;
+          }
+
+          for (EnemyTypeTwo daemon : demonEnemy) {
+            if (daemon.isCollidingBulletEnemy(rotateX, rotateZ, centerBox, daemon.getPositionX(), 0, 100, 300)) {
+              if (daemon.shot == true) {
+                daemon.setTexture(true);
+              } else {
+                daemon.shot = false;
+                daemon.setTexture(false);
+              }
+            }
+          }
+        }
+      }
+    }
   }
 }
