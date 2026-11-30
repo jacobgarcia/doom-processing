@@ -24,23 +24,14 @@ int xDirection=1;
 int zDirection=1;
 int xDirection2=1;
 int zDirection2=1;
-//Change Sprites
-int mov = 1;
-int mov2= 1;
-//Texture NPC variables
-int numFrames = 8;  // The number of frames in the animation
-int actualFrame = 0;
 
 //Camera Variables
 float x, y, z;
 float rotateX, rotateY, rotateZ;
-float rotX, rotY;
-float mX, mY;
-float frameCounter;
 float xComp, zComp;
 float angle;
 //Movement Variables
-boolean move =false;
+boolean move = false;
 int moveX;
 int moveZ;
 float vY;
@@ -49,26 +40,15 @@ boolean moveUP, moveDOWN, moveLEFT, moveRIGHT;
 
 /* Constants */
 int ground = 0;
-int totalBoxes = 20;
 int standHeight = 100;
 int movementSpeed = 50;    //Bigger number = slower
 float sensitivity = 15;      //Bigger number = slower
 int centerBox = 80;        /* This used mainly for mouse smoothness. Creates a virtual invisible box, when the mouse leaves it, the rotation begins */
-float camBuffer = 10;
 int cameraDistance = 1000;  //distance from camera to camera target in lookmode... 8?
-
 int FloorSize = 1600;
-float FloorTiling = 6.5f;
 
-//Options
-int lookMode = 8;
-int spotLightMode = 4;
-int cameraMode = 1;
-int moveMode = 2;
 
 /************************* Textures  **********************/
-int actualFrameWeapon = 0;
-int numFramesWeapon = 2;
 
 //EnemyLife
 float enemyLife = 6;
@@ -86,7 +66,6 @@ PImage ceiling;
 PImage marble1, marble2;
 
 PImage HUD, face;
-boolean crouch = false;
 
 /* Weapon */
 PGraphics weapon, doomHUD;
@@ -130,7 +109,6 @@ public static PImage[] enemyMove = new PImage[7];
 public static PImage[] enemyDead = new PImage[7];
 
 void setup() {
-  port = new Serial(this, Serial.list()[0], 9600); // open port 0 (the arduino) at 9600 Baud
 
   size(1024, 720, P3D);
   noStroke();
@@ -184,8 +162,6 @@ void setup() {
   rotateX = width/2;
   rotateY = height/2;
   rotateZ = 0;
-  rotX = 0;
-  rotY = 0;
   xComp = rotateX - x;
   zComp = rotateZ - z;
   angle = 0;
@@ -262,7 +238,6 @@ void weapon()
   weapon.scale(400);
   weapon.noStroke();
   weapon.translate(0, moveWeapon, 0);
-  weapon.beginShape(TRIANGLE_STRIP);
   weapon.texture(actualWeapon[thisWeapon][floor(thisShoot)]);
   weapon.textureMode(NORMAL);
   weapon.vertex(0, 0, 0, 0, 0);
@@ -1008,39 +983,38 @@ void enemy() {
 }
 
 public void cameraUpdate() {
-  if (lookMode == 8) {
-    int diffX = mouseX - width/2;
-    int diffY = mouseY - width/2; /* The width of the screen is more, this is used in order to have the same speed between axis */
+  int diffX = mouseX - width/2;
+  int diffY = mouseY - width/2; /* The width of the screen is more, this is used in order to have the same speed between axis */
 
-    /* Camera rotation in X */
-    if (abs(diffX) > centerBox) { /* If you are outside the box */
-      xComp = rotateX - x;
-      zComp = rotateZ - z;
-      angle = correctAngle(xComp, zComp);
+  /* Camera rotation in X */
+  if (abs(diffX) > centerBox) { /* If you are outside the box */
+    xComp = rotateX - x;
+    zComp = rotateZ - z;
+    angle = correctAngle(xComp, zComp);
 
-      angle+= diffX/(sensitivity*10);
+    angle+= diffX/(sensitivity*10);
 
-      if (angle < 0)
-        angle += 360;
-      else if (angle >= 360)
-        angle -= 360;
+    if (angle < 0)
+      angle += 360;
+    else if (angle >= 360)
+      angle -= 360;
 
-      float newXComp = cameraDistance * sin(radians(angle));
-      float newZComp = cameraDistance * cos(radians(angle));
+    float newXComp = cameraDistance * sin(radians(angle));
+    float newZComp = cameraDistance * cos(radians(angle));
 
-      rotateX = newXComp + x;
-      rotateZ = -newZComp + z;
+    rotateX = newXComp + x;
+    rotateZ = -newZComp + z;
 
-      /*println("rotateX:    " + rotateX);
-       println("rotateZ:    " + rotateZ);*/
-      println("X: " +x);
-      println("Z: " +z);
-    }
-
-
-    if (abs(diffY) > centerBox)
-      rotateY += diffY/(sensitivity/1.5);
+    /*println("rotateX:    " + rotateX);
+     println("rotateZ:    " + rotateZ);*/
+    println("X: " +x);
+    println("Z: " +z);
   }
+
+
+  if (abs(diffY) > centerBox)
+    rotateY += diffY/(sensitivity/1.5);
+
   /* Weapon */
 }
 
@@ -1049,32 +1023,32 @@ public void locationUpdate() {
   /*******************************************/
   /****************** Movement ***************/
   /*******************************************/
-  if (moveMode == 2) {
-    if (moveUP) {
-      z += zComp/movementSpeed;
-      rotateZ+= zComp/movementSpeed;
-      x += xComp/movementSpeed;
-      rotateX+= xComp/movementSpeed;
-    }
-    if (moveDOWN) {
-      z -= zComp/movementSpeed;
-      rotateZ-= zComp/movementSpeed;
-      x -= xComp/movementSpeed;
-      rotateX-= xComp/movementSpeed;
-    }
-    if (moveRIGHT) {
-      z += xComp/movementSpeed;
-      rotateZ+= xComp/movementSpeed;
-      x -= zComp/movementSpeed;
-      rotateX-= zComp/movementSpeed;
-    }
-    if (moveLEFT) {
-      z -= xComp/movementSpeed;
-      rotateZ-= xComp/movementSpeed;
-      x += zComp/movementSpeed;
-      rotateX+= zComp/movementSpeed;
-    }
+
+  if (moveUP) {
+    z += zComp/movementSpeed;
+    rotateZ+= zComp/movementSpeed;
+    x += xComp/movementSpeed;
+    rotateX+= xComp/movementSpeed;
   }
+  if (moveDOWN) {
+    z -= zComp/movementSpeed;
+    rotateZ-= zComp/movementSpeed;
+    x -= xComp/movementSpeed;
+    rotateX-= xComp/movementSpeed;
+  }
+  if (moveRIGHT) {
+    z += xComp/movementSpeed;
+    rotateZ+= xComp/movementSpeed;
+    x -= zComp/movementSpeed;
+    rotateX-= zComp/movementSpeed;
+  }
+  if (moveLEFT) {
+    z -= xComp/movementSpeed;
+    rotateZ-= xComp/movementSpeed;
+    x += zComp/movementSpeed;
+    rotateX+= zComp/movementSpeed;
+  }
+
   //New method also uses keyPressed() and keyReleased()
   // Scroll Down!
 }
@@ -1122,9 +1096,6 @@ public void keyPressed() { //**ADD "w" and "W"
     moveRIGHT = true;
   }
 
-  if (key =='z' || key == 'Z') {
-    crouch=true;
-  }
 
   /* Change Weapons */
   if (!isGoingUp && !isGoingDown)
@@ -1155,8 +1126,6 @@ public void keyReleased() {
   } else if (keyCode == RIGHT || key == 'd'  || key == 'D') {
     moveRIGHT = false;
     moveX = 0;
-  } else if (key =='z' || key == 'Z') {
-    crouch=false;
   }
 }
 
@@ -1262,8 +1231,7 @@ void draw() {
 
 
   //Camera Mode 1 - Original
-  if (cameraMode == 1)
-    camera(x, y, z, rotateX, 0, rotateZ, 0, 1, 0);
+  camera(x, y, z, rotateX, 0, rotateZ, 0, 1, 0);
   pushMatrix();
   enemy();
   popMatrix();
