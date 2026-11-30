@@ -5,6 +5,10 @@ public AudioPlayer mainSong, handgunSound, shotgunSound, openDoor, doorClosed, f
 
 //Global Variables
 
+int Xpot; // potentiometers
+int Ypot;
+int Zbut; // button
+
 //Global Variables
 
 //Environment Variables
@@ -130,7 +134,8 @@ public static PImage[] enemyMove = new PImage[7];
 public static PImage[] enemyDead = new PImage[7];
 
 void setup() {
-  port = new Serial(this, Serial.list()[0], 9600); // open port 0 (the arduino) at 9600 Baud
+  port = new Serial(this, Serial.list()[6], 9600); // open port 0 (the arduino) at 9600 Baud
+  //port.bufferUntil('x'); 
 
   size(1024, 720, P3D);
   noStroke();
@@ -285,7 +290,7 @@ void weapon()
 
   if (isGoingUp) {
     moveWeapon -= 0.08;
-    println(moveWeapon);
+    //println(moveWeapon);
     // isChanging = false;
   }
 
@@ -1007,9 +1012,10 @@ void enemy() {
   popMatrix();
 }
 
-public void cameraUpdate() {
+public void cameraUpdate(int pot1) {
   if (lookMode == 8) {
-    int diffX = mouseX - width/2;
+    int diffX = int(map(float(deadZone(pot1, 500, 600, width/2)), 14, 1010, -width/2, width/2));
+    //println(diffX);
     int diffY = mouseY - width/2; /* The width of the screen is more, this is used in order to have the same speed between axis */
 
     /* Camera rotation in X */
@@ -1249,10 +1255,18 @@ void draw() {
   background(117, 98, 74);
 
   hint(ENABLE_DEPTH_TEST);
+  
+  
+  while (port.available() > 0) {
+    inString = port.readStringUntil(10);
+    if(inString==null) break;
+    inputhandling(inString);
+  }
+  
+  println(Xpot, Ypot, Zbut);
+  println("---------");
 
-  handleinputs();
-
-  cameraUpdate();
+  cameraUpdate(530); // this should be the number of pot1
   locationUpdate();
   jumpManager(10);
 
@@ -1281,5 +1295,27 @@ void draw() {
   popMatrix();
 }
 
-void handleinputs() {
+int deadZone(int v, int low, int high, int middle) {
+  int out = v;
+  if(!(v<low) && !(v>high)) {
+    out = middle;
+  }
+  return out;
+}
+
+
+void inputhandling(String in) {
+  in.split();
+  in.trim();
+  int indexX = in.indexOf('x');
+  int indexY = in.indexOf('y');
+  int indexZ = in.indexOf('z');
+  
+  if (indexX != -1) {
+    Xpot = int(in.substring(1));
+  } else if (indexZ != -1) {
+    Ypot = int(in.substring(1));
+  } else if (indexY != -1) {
+    Zbut = int(in.substring(1));
+  }
 }
