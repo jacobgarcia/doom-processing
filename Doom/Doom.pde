@@ -238,6 +238,7 @@ void weapon()
   weapon.scale(400);
   weapon.noStroke();
   weapon.translate(0, moveWeapon, 0);
+  weapon.beginShape(TRIANGLE_STRIP);
   weapon.texture(actualWeapon[thisWeapon][floor(thisShoot)]);
   weapon.textureMode(NORMAL);
   weapon.vertex(0, 0, 0, 0, 0);
