@@ -132,7 +132,7 @@ Minim minim;
 void setup(){
   size(1024,720,P3D);
   noStroke();
-  noCursor();
+  //noCursor();
   //************************************************ START load texture 
   enemyMove[0] = loadImage("enemy/enemy-02.png");
   enemyMove[1] = loadImage("enemy/enemy-03.png");
