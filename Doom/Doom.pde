@@ -1021,24 +1021,23 @@ public void cameraUpdate(int pot1) {
 }
 
 public void locationUpdate(int pot2) {
+  float mod = abs(pot2-511)/50;
 
   /*******************************************/
   /****************** Movement ***************/
   /*******************************************/
   if (moveMode == 2) {
     if (moveUP) { // less than 500
-      pot2 = (-pot2 + 500)/500;
-      z += zComp/movementSpeed*pot2;
-      rotateZ+= zComp/movementSpeed*pot2;
-      x += xComp/movementSpeed*pot2;
-      rotateX+= xComp/movementSpeed*pot2;
+      z += zComp/movementSpeed*mod;
+      rotateZ+= zComp/movementSpeed*mod;
+      x += xComp/movementSpeed*mod;
+      rotateX+= xComp/movementSpeed*mod;
     }
     if (moveDOWN) { // more than 600
-    pot2 = (pot2-600)/(1023-600);
-      z -= zComp/movementSpeed*pot2;
-      rotateZ-= zComp/movementSpeed*pot2;
-      x -= xComp/movementSpeed*pot2;
-      rotateX-= xComp/movementSpeed*pot2;
+      z -= zComp/movementSpeed*mod;
+      rotateZ-= zComp/movementSpeed*mod;
+      x -= xComp/movementSpeed*mod;
+      rotateX-= xComp/movementSpeed*mod;
     }
     if (moveRIGHT) {
       z += xComp/movementSpeed;
@@ -1283,9 +1282,17 @@ void inputhandling(String in) {
     } else if (indexY != -1) {
       Ypot = int(cur.substring(1, cur.length()-1));
       Ypot = deadZone(Ypot, 500, 600, 512);
-      moveUP = false; moveDOWN = false;
-      if (Ypot<500) moveUP = true;
-      if (Ypot>600) moveDOWN = true;
+      moveUP = false;
+      moveDOWN = false;
+      move = false;
+      if (Ypot<500) {
+        moveUP = true;
+        move = true;
+      }
+      if (Ypot>600) {
+        moveDOWN = true;
+        move = true;
+      }
     } else if (indexZ != -1) {
       Zbut = int(cur.substring(1, cur.length()-1));
       if (Zbut == 0) {
